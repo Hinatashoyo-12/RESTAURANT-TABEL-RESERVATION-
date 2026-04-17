@@ -2,16 +2,19 @@ package com.reservation.backend.service;
 
 import com.reservation.backend.model.Restaurant;
 import com.reservation.backend.repository.RestaurantRepository;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
+
+    public RestaurantService(RestaurantRepository restaurantRepository) {
+        this.restaurantRepository = restaurantRepository;
+    }
 
     public List<Restaurant> getAllRestaurants() {
         return restaurantRepository.findAll();

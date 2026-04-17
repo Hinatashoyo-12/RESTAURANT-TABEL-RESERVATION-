@@ -8,18 +8,23 @@ import com.reservation.backend.model.User;
 import com.reservation.backend.repository.ReservationRepository;
 import com.reservation.backend.repository.TableRepository;
 import com.reservation.backend.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final TableRepository tableRepository;
     private final UserRepository userRepository;
+
+    public ReservationService(ReservationRepository reservationRepository, TableRepository tableRepository, UserRepository userRepository) {
+        this.reservationRepository = reservationRepository;
+        this.tableRepository = tableRepository;
+        this.userRepository = userRepository;
+    }
 
     public Reservation createReservation(Long userId, ReservationRequest request) {
         User user = userRepository.findById(userId)
@@ -43,7 +48,7 @@ public class ReservationService {
                 .table(table)
                 .date(request.getDate())
                 .time(request.getTime())
-                .status(ReservationStatus.PENDING)
+                .status(ReservationStatus.PAYMENT_PENDING)
                 .build();
 
         return reservationRepository.save(reservation);
@@ -72,5 +77,17 @@ public class ReservationService {
         }
         reservation.setStatus(ReservationStatus.CANCELLED);
         reservationRepository.save(reservation);
+    }
+
+    public Reservation confirmPayment(Long reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new RuntimeException("Reservation not found"));
+        
+        if (reservation.getStatus() != ReservationStatus.PAYMENT_PENDING) {
+            throw new RuntimeException("Reservation is not in payment pending state.");
+        }
+        
+        reservation.setStatus(ReservationStatus.PENDING);
+        return reservationRepository.save(reservation);
     }
 }

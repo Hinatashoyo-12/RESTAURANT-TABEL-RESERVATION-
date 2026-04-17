@@ -4,17 +4,21 @@ import com.reservation.backend.model.Restaurant;
 import com.reservation.backend.model.TableEntity;
 import com.reservation.backend.repository.RestaurantRepository;
 import com.reservation.backend.repository.TableRepository;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class TableService {
 
     private final TableRepository tableRepository;
     private final RestaurantRepository restaurantRepository;
+
+    public TableService(TableRepository tableRepository, RestaurantRepository restaurantRepository) {
+        this.tableRepository = tableRepository;
+        this.restaurantRepository = restaurantRepository;
+    }
 
     public List<TableEntity> getTablesByRestaurant(Long restaurantId) {
         return tableRepository.findByRestaurantId(restaurantId);

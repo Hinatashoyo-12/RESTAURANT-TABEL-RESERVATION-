@@ -7,14 +7,14 @@ import com.reservation.backend.model.Role;
 import com.reservation.backend.model.User;
 import com.reservation.backend.repository.UserRepository;
 import com.reservation.backend.security.JwtUtil;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class AuthService {
 
     private final UserRepository userRepository;
@@ -22,6 +22,14 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
 
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, AuthenticationManager authenticationManager) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtUtil = jwtUtil;
+        this.authenticationManager = authenticationManager;
+    }
+
+    @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email is already in use");
@@ -34,14 +42,14 @@ public class AuthService {
                 .role(Role.CUSTOMER)
                 .build();
         
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
-        String jwt = jwtUtil.generateToken(user);
+        String jwt = jwtUtil.generateToken(savedUser);
         return AuthResponse.builder()
                 .token(jwt)
-                .userId(user.getId())
-                .name(user.getName())
-                .role(user.getRole())
+                .userId(savedUser.getId())
+                .name(savedUser.getName())
+                .role(savedUser.getRole())
                 .build();
     }
 

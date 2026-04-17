@@ -5,7 +5,7 @@ import com.reservation.backend.model.Reservation;
 import com.reservation.backend.model.ReservationStatus;
 import com.reservation.backend.model.User;
 import com.reservation.backend.service.ReservationService;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,10 +16,13 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/reservations")
-@RequiredArgsConstructor
 public class ReservationController {
 
     private final ReservationService reservationService;
+
+    public ReservationController(ReservationService reservationService) {
+        this.reservationService = reservationService;
+    }
 
     @PostMapping
     public ResponseEntity<Reservation> createReservation(

@@ -2,7 +2,7 @@ package com.reservation.backend.controller;
 
 import com.reservation.backend.model.Restaurant;
 import com.reservation.backend.service.RestaurantService;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -11,10 +11,13 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/restaurants")
-@RequiredArgsConstructor
 public class RestaurantController {
 
     private final RestaurantService restaurantService;
+
+    public RestaurantController(RestaurantService restaurantService) {
+        this.restaurantService = restaurantService;
+    }
 
     @GetMapping
     public ResponseEntity<List<Restaurant>> getAllRestaurants() {
